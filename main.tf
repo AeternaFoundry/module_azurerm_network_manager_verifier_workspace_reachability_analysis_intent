@@ -14,5 +14,14 @@ resource "azurerm_network_manager_verifier_workspace_reachability_analysis_inten
     source_ips        = each.value.ip_traffic.source_ips
     source_ports      = each.value.ip_traffic.source_ports
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 

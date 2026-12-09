@@ -14,6 +14,10 @@ Required:
         - source_ports (required)
 Optional:
     - description
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -29,6 +33,36 @@ EOT
       source_ips        = list(string)
       source_ports      = list(string)
     })
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
+        can(regex("^[a-zA-Z0-9\\_\\.\\-]{1,64}$", v.name))
+      )
+    ])
+    error_message = "`name` must be between 1 and 64 characters long and can only contain letters, numbers, underscores(_), periods(.), and hyphens(-)."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
+        alltrue([for x in v.ip_traffic.protocols : contains(["Any", "ICMP", "TCP", "UDP"], x)])
+      )
+    ])
+    error_message = "must be one of: Any, ICMP, TCP, UDP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
+        v.description == null || (length(v.description) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
