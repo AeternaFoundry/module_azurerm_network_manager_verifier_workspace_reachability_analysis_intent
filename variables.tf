@@ -50,10 +50,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.source_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.source_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.source_resource_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.destination_resource_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_verifier_workspace_reachability_analysis_intents : (
         alltrue([for x in v.ip_traffic.protocols : contains(["Any", "ICMP", "TCP", "UDP"], x)])
       )
     ])
-    error_message = "must be one of: Any, ICMP, TCP, UDP"
+    error_message = "must be one of: \"Any\", \"ICMP\", \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -63,6 +79,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
